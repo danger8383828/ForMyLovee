@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Новым годом, Аяна!</title>
+  <style>
+    :root {
+      --bg-dark: #1d0914;
+      --card-bg: rgba(255, 248, 251, 0.93);
+      --text-main: #2b111e;
+      --text-muted: #6d4759;
+      --pink: #ff5d8f;
+      --pink-soft: #ff9ebb;
+      --red: #e6194b;
+      --gold: #f5c249;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top, #3b1026 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Фоновый слой с сердечками "Аяна" */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .heart-item {
+      position: absolute;
+      bottom: -140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatHeart linear infinite;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 6px 14px rgba(230, 25, 75, 0.25));
+    }
+
+    .heart-item svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .heart-label {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #ffffff;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 4px rgba(90, 5, 30, 0.65);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @keyframes floatHeart {
+      0% {
+        transform: translateY(0) translateX(0) rotate(var(--rot-start, -8deg)) scale(0.92);
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--heart-opacity, 0.85);
+      }
+      50% {
+        transform: translateY(-55vh) translateX(var(--sway, 24px)) rotate(var(--rot-mid, 8deg)) scale(1);
+      }
+      88% {
+        opacity: var(--heart-opacity, 0.85);
+      }
+      100% {
+        transform: translateY(-120vh) translateX(calc(var(--sway, 24px) * -0.5)) rotate(var(--rot-end, -6deg)) scale(1.04);
+        opacity: 0;
+      }
+    }
+
+    /* Основной контейнер */
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 28px;
+      padding: 30px 24px;
+      box-shadow: var(--shadow);
+      animation: cardAppear 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardAppear {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 93, 143, 0.14);
+      color: var(--red);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.55rem, 4.5vw, 2.1rem);
+      line-height: 1.2;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    /* Сердце наполнения */
+    .meter-heart-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 8px auto 20px;
+    }
+
+    .meter-heart-box {
+      position: relative;
+      width: 104px;
+      height: 96px;
+      filter: drop-shadow(0 8px 18px rgba(230, 25, 75, 0.24));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .meter-heart-box.beat {
+      transform: scale(1.14);
+    }
+
+    .meter-heart-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .meter-heart-percent {
+      position: absolute;
+      top: 43%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text-main);
+      text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
+      pointer-events: none;
+    }
+
+    .meter-caption {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Вопрос и варианты */
+    .question-box {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid rgba(255, 93, 143, 0.2);
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff5f8;
+      border: 2px solid rgba(255, 93, 143, 0.25);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--pink);
+      background: #ffe9f0;
+    }
+
+    .option-btn.correct {
+      background: #e7f9ef;
+      border-color: #1ea95c;
+      color: #116637;
+    }
+
+    .option-btn.wrong {
+      background: #ffe8ed;
+      border-color: var(--red);
+      color: #9b0f31;
+      animation: shake 0.32s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--red);
+      margin-top: 12px;
+    }
+
+    .feedback.ok {
+      color: #158043;
+    }
+
+    /* Новогодняя открытка */
+    .postcard {
+      display: none;
+      text-align: center;
+    }
+
+    .postcard.active {
+      display: block;
+      animation: cardAppear 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tree-icon {
+      font-size: 3.1rem;
+      margin-bottom: 8px;
+      display: inline-block;
+      animation: pulseGlow 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .wish-box {
+      background: linear-gradient(135deg, #fff0f5 0%, #fff9e6 100%);
+      border: 2px dashed rgba(230, 25, 75, 0.35);
+      border-radius: 22px;
+      padding: 20px 18px;
+      margin: 16px 0 20px;
+      text-align: left;
+    }
+
+    .wish-box p {
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .wish-box p:last-child {
+      margin-bottom: 0;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--pink) 0%, var(--red) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 20px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(230, 25, 75, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(230, 25, 75, 0.4);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 2px solid rgba(255, 93, 143, 0.35);
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      background: #fff5f8;
+    }
+
+    /* Конфетти при открытии открытки */
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      width: 10px;
+      height: 16px;
+      z-index: 10;
+      pointer-events: none;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Задний фон из розовых и красных сердечек с надписью "Аяна" -->
+  <div class="hearts-bg" id="heartsBg" aria-hidden="true"></div>
+
+  <main class="stage">
+    <!-- Блок квеста -->
+    <section class="card" id="questSection">
+      <div class="badge">✨ Мини-квест для Аяны</div>
+      <h1>Привет, Аяна!</h1>
+      <p class="subtitle">
+        Отвечай на вопросы — сердечко будет наполняться с каждым шагом, а в конце тебя ждёт новогодняя открытка с музыкой.
+      </p>
+
+      <!-- Сердце, наполняющееся от каждого вопроса -->
+      <div class="meter-heart-wrap">
+        <div class="meter-heart-box" id="meterHeartBox">
+          <svg viewBox="0 0 100 92" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="heartClipPath">
+                <path d="M50 86 C50 86 8 57 8 27 C8 13 19 4 31 4 C39 4 46 8 50 15 C54 8 61 4 69 4 C81 4 92 13 92 27 C92 57 50 86 50 86 Z" />
+              </clipPath>
+              <linearGradient id="heartFillGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#e6194b" />
+                <stop offset="100%" stop-color="#ff6b9d" />
+              </linearGradient>
+            </defs>
+
+            <!-- Фон пустого сердца -->
+            <path
+              d="M50 86 C50 86 8 57 8 27 C8 13 19 4 31 4 C39 4 46 8 50 15 C54 8 61 4 69 4 C81 4 92 13 92 27 C92 57 50 86 50 86 Z"
+              fill="#ffe4ec"
+            />
+
+            <!-- Заливка снизу вверх -->
+            <g clip-path="url(#heartClipPath)">
+              <rect
+                id="heartFillRect"
+                x="0"
+                y="92"
+                width="100"
+                height="92"
+                fill="url(#heartFillGrad)"
+                style="transition: y 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);"
+              />
+            </g>
+
+            <!-- Контур сердца -->
+            <path
+              d="M50 86 C50 86 8 57 8 27 C8 13 19 4 31 4 C39 4 46 8 50 15 C54 8 61 4 69 4 C81 4 92 13 92 27 C92 57 50 86 50 86 Z"
+              fill="none"
+              stroke="#d91646"
+              stroke-width="3"
+            />
+          </svg>
+          <span class="meter-heart-percent" id="heartPercent">0%</span>
+        </div>
+        <div class="meter-caption" id="meterCaption">Вопрос 1 из 3</div>
+      </div>
+
+      <div class="question-box">
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="feedback" id="feedbackText"></div>
+      </div>
+    </section>
+
+    <!-- Блок новогодней открытки -->
+    <section class="card postcard" id="postcardSection">
+      <div class="badge">🎄 Новогодняя открытка</div>
+      <div class="tree-icon">🎄✨🎁</div>
+      <h1>С Новым годом, Аяна!</h1>
+      <p class="subtitle">Сердечко наполнилось на 100%, а музыка уже звучит специально для тебя.</p>
+
+      <div class="wish-box">
+        <p>Дорогая Аяна, поздравляю тебя с Новым годом!</p>
+        <p>
+          Пусть в этом году будет много тепла, искренних улыбок, ярких моментов и исполнения самых заветных мечты.
+          Спасибо, что делаешь этот мир добрее и светлее!
+        </p>
+        <p>Счастья, гармонии, любви и волшебного Нового года!</p>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn-secondary" id="musicBtn" type="button">
+          <span>🎵</span> Пауза
+        </button>
+        <button class="btn-primary" id="replayBtn" type="button">
+          <span>✨</span> Пройти ещё раз
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Генерация фона из розовых и красных сердечек с надписью "Аяна"
+    (function createHeartsBackground() {
+      const container = document.getElementById("heartsBg");
+      if (!container) return;
+
+      const palette = [
+        { fill: "#ff5d8f", shade: "#e04376" },
+        { fill: "#ff85ad", shade: "#e8638f" },
+        { fill: "#e6194b", shade: "#b80d37" },
+        { fill: "#ff2e63", shade: "#cc1443" }
+      ];
+
+      const isMobile = window.innerWidth < 600;
+      const heartCount = isMobile ? 22 : 34;
+
+      for (let i = 0; i < heartCount; i++) {
+        const color = palette[i % palette.length];
+        const size = isMobile
+          ? Math.floor(58 + Math.random() * 34)
+          : Math.floor(68 + Math.random() * 44);
+
+        const el = document.createElement("div");
+        el.className = "heart-item";
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.left = `${(i / heartCount) * 100 + (Math.random() * 4 - 2)}%`;
+
+        const duration = (11 + Math.random() * 10).toFixed(1);
+        const delay = (-Math.random() * 18).toFixed(1);
+        const sway = (Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 26);
+
+        el.style.animationDuration = `${duration}s`;
+        el.style.animationDelay = `${delay}s`;
+        el.style.setProperty("--sway", `${sway}px`);
+        el.style.setProperty("--heart-opacity", (0.68 + Math.random() * 0.25).toFixed(2));
+        el.style.setProperty("--rot-start", `${Math.floor(-12 + Math.random() * 24)}deg`);
+        el.style.setProperty("--rot-mid", `${Math.floor(-14 + Math.random() * 28)}deg`);
+        el.style.setProperty("--rot-end", `${Math.floor(-12 + Math.random() * 24)}deg`);
+
+        const fontSize = Math.max(11, Math.round(size * 0.19));
+
+        el.innerHTML = `
+          <svg viewBox="0 0 100 92" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M50 86 C50 86 8 57 8 27 C8 13 19 4 31 4 C39 4 46 8 50 15 C54 8 61 4 69 4 C81 4 92 13 92 27 C92 57 50 86 50 86 Z"
+              fill="${color.fill}"
+              stroke="${color.shade}"
+              stroke-width="2.5"
+            />
+          </svg>
+          <span class="heart-label" style="font-size: ${fontSize}px;">Аяна</span>
+        `;
+
+        container.appendChild(el);
+      }
+    })();
+
+    // Приятная милая мелодия через Web Audio API (без внешних файлов)
+    const gentleMusic = {
+      ctx: null,
+      timerId: null,
+      isPlaying: false,
+      noteIndex: 0,
+      // Нежная переливающаяся мелодия в до-мажоре / ля-миноре
+      notes: [
+        { freq: 523.25, dur: 0.45 }, // C5
+        { freq: 659.25, dur: 0.45 }, // E5
+        { freq: 783.99, dur: 0.55 }, // G5
+        { freq: 659.25, dur: 0.45 }, // E5
+        { freq: 587.33, dur: 0.45 }, // D5
+        { freq: 698.46, dur: 0.45 }, // F5
+        { freq: 880.00, dur: 0.65 }, // A5
+        { freq: 783.99, dur: 0.50 }, // G5
+        { freq: 659.25, dur: 0.45 }, // E5
+        { freq: 523.25, dur: 0.45 }, // C5
+        { freq: 587.33, dur: 0.45 }, // D5
+        { freq: 493.88, dur: 0.70 }  // B4
+      ],
+
+      playTone(freq, duration) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        // Мягкая атака и плавное затухание как у музыкальной шкатулки
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+
+      start() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        if (!this.ctx) {
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.updateButtonLabel();
+
+        const step = () => {
+          if (!this.isPlaying) return;
+          const item = this.notes[this.noteIndex % this.notes.length];
+          this.playTone(item.freq, item.dur);
+          this.noteIndex++;
+          this.timerId = setTimeout(step, item.dur * 1000 + 60);
+        };
+
+        step();
+      },
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timerId) {
+          clearTimeout(this.timerId);
+          this.timerId = null;
+        }
+        this.updateButtonLabel();
+      },
+
+      toggle() {
+        if (this.isPlaying) {
+          this.stop();
+        } else {
+          this.start();
+        }
+      },
+
+      updateButtonLabel() {
+        const musicBtn = document.getElementById("musicBtn");
+        if (!musicBtn) return;
+        musicBtn.innerHTML = this.isPlaying
+          ? "<span>🎵</span> Пауза"
+          : "<span>🎵</span> Включить музыку";
+      }
+    };
+
+    // Вопросы квеста
+    const questions = [
+      {
+        text: "1. Насколько сильно я тебя люблю?",
+        options: [
+          "На 100% — сильнее всех звёзд",
+          "На 1000% — до Луны и обратно",
+          "На ∞ — бесконечно сильно"
+        ],
+        // Любой вариант от 100 до бесконечности верный
+        anyCorrect: true,
+        hint: ""
+      },
+      {
+        text: "2. Как меня зовут?",
+        options: [
+          "Артём",
+          "Рома",
+          "Максим",
+          "Данил"
+        ],
+        anyCorrect: false,
+        correctIndex: 1,
+        hint: "Подсказка: начинается на «Р» и заканчивается на «ома» 😉"
+      },
+      {
+        text: "3. Кто для меня самый главный уют и радость в этом году?",
+        options: [
+          "Аяна ❤️",
+          "Будильник в 7 утра",
+          "Вечная пробка на дороге"
+        ],
+        anyCorrect: false,
+        correctIndex: 0,
+        hint: "Подсказка: ответ на этот вопрос всегда в сердечках на фоне ✨"
+      }
+    ];
+
+    let currentStep = 0;
+    let isLocked = false;
+
+    const questSection = document.getElementById("questSection");
+    const postcardSection = document.getElementById("postcardSection");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackText = document.getElementById("feedbackText");
+    const meterCaption = document.getElementById("meterCaption");
+    const heartPercent = document.getElementById("heartPercent");
+    const heartFillRect = document.getElementById("heartFillRect");
+    const meterHeartBox = document.getElementById("meterHeartBox");
+    const replayBtn = document.getElementById("replayBtn");
+    const musicBtn = document.getElementById("musicBtn");
+
+    function updateHeartFill(answeredCount) {
+      if (!heartFillRect || !heartPercent) return;
+      const pct = Math.round((answeredCount / questions.length) * 100);
+      const fillHeight = (pct / 100) * 92;
+      const yPos = 92 - fillHeight;
+
+      heartFillRect.setAttribute("height", String(fillHeight));
+      heartFillRect.setAttribute("y", String(yPos));
+      heartPercent.textContent = `${pct}%`;
+
+      if (meterHeartBox) {
+        meterHeartBox.classList.add("beat");
+        setTimeout(() => meterHeartBox.classList.remove("beat"), 350);
+      }
+    }
+
+    function renderQuestion() {
+            if (!questionText || !optionsContainer || !feedbackText || !meterCaption) return;
+
+      isLocked = false;
+      const q = questions[currentStep];
+
+      meterCaption.textContent = `Вопрос ${currentStep + 1} из ${questions.length}`;
+      questionText.textContent = q.text;
+      feedbackText.textContent = "";
+      feedbackText.className = "feedback";
+      optionsContainer.innerHTML = "";
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = optText;
+        btn.addEventListener("click", () => handleAnswer(idx, btn));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * @param {number} selectedIdx
+     * @param {HTMLButtonElement} clickedBtn
+     */
+    function handleAnswer(selectedIdx, clickedBtn) {
+      if (isLocked || !optionsContainer || !feedbackText) return;
+      const q = questions[currentStep];
+      const isCorrect = q.anyCorrect === true || selectedIdx === q.correctIndex;
+
+      if (isCorrect) {
+        isLocked = true;
+        clickedBtn.classList.add("correct");
+        feedbackText.textContent = q.anyCorrect
+          ? "Принято! Любовь засчитана ❤️"
+          : "Верно! Сердечко наполняется...";
+        feedbackText.className = "feedback ok";
+
+        /** @type {NodeListOf<HTMLButtonElement>} */
+        const allBtns = optionsContainer.querySelectorAll(".option-btn");
+        allBtns.forEach((b) => {
+          b.disabled = true;
+        });
+
+        const completedCount = currentStep + 1;
+        updateHeartFill(completedCount);
+
+        setTimeout(() => {
+          currentStep++;
+          if (currentStep < questions.length) {
+            renderQuestion();
+          } else {
+            showPostcard();
+          }
+        }, 700);
+      } else {
+        clickedBtn.classList.add("wrong");
+        feedbackText.textContent = q.hint || "Попробуй другой вариант!";
+        feedbackText.className = "feedback";
+        setTimeout(() => {
+          clickedBtn.classList.remove("wrong");
+        }, 350);
+      }
+    }
+
+    function showPostcard() {
+      if (!questSection || !postcardSection) return;
+      setTimeout(() => {
+        questSection.style.display = "none";
+        postcardSection.classList.add("active");
+        launchConfetti();
+        gentleMusic.start();
+      }, 280);
+    }
+
+    function launchConfetti() {
+      const colors = ["#ff5d8f", "#e6194b", "#f5c249", "#ff9ebb", "#ffffff"];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.width = `${7 + Math.random() * 7}px`;
+        piece.style.height = `${12 + Math.random() * 10}px`;
+        piece.style.animationDuration = `${2.2 + Math.random() * 2.3}s`;
+        piece.style.animationDelay = `${Math.random() * 0.7}s`;
+        document.body.appendChild(piece);
+
+        setTimeout(() => piece.remove(), 5000);
+      }
+    }
+
+    if (musicBtn) {
+      musicBtn.addEventListener("click", () => {
+        gentleMusic.toggle();
+      });
+    }
+
+    if (replayBtn) {
+      replayBtn.addEventListener("click", () => {
+        if (!postcardSection || !questSection) return;
+        gentleMusic.stop();
+        currentStep = 0;
+        updateHeartFill(0);
+        postcardSection.classList.remove("active");
+        questSection.style.display = "block";
+        renderQuestion();
+      });
+    }
+
+    updateHeartFill(0);
+    renderQuestion();
+  </script>
+</body>
+</html>
